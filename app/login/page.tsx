@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { cleanupDevServiceWorker } from '@/lib/pwa/register-service-worker';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,6 +13,10 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    void cleanupDevServiceWorker();
+  }, []);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -55,32 +60,31 @@ export default function LoginPage() {
       {/* Lapisan lembut agar teks di kiri & kartu login tetap mudah dibaca */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[#FAF9F6]/65 sm:bg-[#FAF9F6]/35 lg:bg-gradient-to-r lg:from-[#FAF9F6]/90 lg:via-[#FAF9F6]/55 lg:to-[#FAF9F6]/15 pointer-events-none"
+        className="absolute inset-0 bg-[#FAF9F6]/65 sm:bg-[#FAF9F6]/35 lg:bg-gradient-to-r lg:from-[#FAF9F6]/92 lg:via-[#FAF9F6]/65 lg:to-[#FAF9F6]/15 pointer-events-none"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-5xl xl:max-w-6xl flex flex-col lg:flex-row items-center lg:justify-between gap-8 lg:gap-12">
+      <div className="relative z-10 mx-auto w-full max-w-5xl lg:max-w-[1120px] xl:max-w-[1200px] flex flex-col lg:flex-row items-center lg:justify-between gap-8 lg:gap-14 xl:gap-20">
         {/* Identitas & Penjelasan BukuToko (Tampil di luar card pada laptop/desktop) */}
-        <div className="hidden lg:flex lg:flex-col lg:max-w-md xl:max-w-lg">
-          <div className="flex items-center gap-3.5">
-            <Image
-              src="/icon.png"
-              alt="Logo BukuToko"
-              width={84}
-              height={56}
-              priority
-              className="h-14 w-auto object-contain shrink-0"
-            />
-            <div>
-              <h1 className="text-[28px] font-bold leading-[1.2] text-[#2D2D2A]">
-                BukuToko<span className="text-[#4A6B5D]">.</span>
-              </h1>
-              <p className="mt-0.5 text-[14px] font-medium text-[#4A6B5D]">
-                Buku Log Harian Barang Masuk &amp; Keluar
-              </p>
-            </div>
+        <div className="hidden lg:flex lg:flex-col lg:items-start lg:flex-1 lg:max-w-[540px] xl:max-w-[580px]">
+          <Image
+            src="/icon.png"
+            alt="Logo BukuToko"
+            width={168}
+            height={112}
+            priority
+            className="h-24 xl:h-28 w-auto object-contain shrink-0"
+          />
+
+          <div className="mt-5 xl:mt-6">
+            <h1 className="text-[40px] xl:text-[48px] font-bold leading-[1.1] tracking-[-0.025em] text-[#2D2D2A]">
+              BukuToko<span className="text-[#4A6B5D]">.</span>
+            </h1>
+            <p className="mt-2 text-[17px] xl:text-[19px] font-semibold leading-[1.4] text-[#4A6B5D]">
+              Buku Log Harian Barang Masuk &amp; Keluar
+            </p>
           </div>
 
-          <p className="mt-5 text-[15px] leading-[1.7] text-[#2D2D2A]/85">
+          <p className="mt-5 xl:mt-6 text-[16px] xl:text-[17.5px] leading-[1.75] text-[#2D2D2A]/85">
             <strong>BukuToko</strong> adalah buku log digital sederhana untuk
             mencatat aktivitas harian toko Anda — mulai dari barang keluar yang
             terbeli pelanggan, stok barang masuk dari supplier, hingga rincian

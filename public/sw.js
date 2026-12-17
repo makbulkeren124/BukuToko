@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const STATIC_CACHE = `bukutoko-static-${CACHE_VERSION}`;
 const PAGES_CACHE = `bukutoko-pages-${CACHE_VERSION}`;
 
@@ -15,6 +15,13 @@ const PRECACHE_STATIC = [
 const PRECACHE_PAGES = ['/offline'];
 
 function isStaticAsset(pathname) {
+  if (
+    pathname.includes('webpack-hmr') ||
+    pathname.includes('turbopack-hmr') ||
+    pathname.includes('hot-update')
+  ) {
+    return false;
+  }
   if (pathname.startsWith('/_next/static/')) return true;
   if (pathname.startsWith('/_next/image')) return true;
   return /\.(?:js|css|woff|woff2|ttf|otf|png|webp|jpg|jpeg|svg|ico)$/i.test(

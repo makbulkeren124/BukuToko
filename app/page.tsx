@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
+import Image from 'next/image';
 import { redirect } from 'next/navigation';
 import SiTokoWorkspace from '@/components/SiTokoWorkspace';
 import { WorkspacePageSkeleton } from '@/components/WorkspaceSkeleton';
@@ -28,6 +29,13 @@ async function WorkspaceLoader() {
       return (
         <main className="min-h-screen flex items-center justify-center bg-[#FAF9F6] px-4 text-center">
           <div className="max-w-md space-y-2">
+            <Image
+              src="/icon-512.png"
+              alt="Logo BukuToko"
+              width={96}
+              height={96}
+              className="mx-auto mb-3 h-20 w-20 object-contain"
+            />
             <h1 className="text-[20px] font-bold text-[#2D2D2A]">
               {APP_TITLE}
             </h1>

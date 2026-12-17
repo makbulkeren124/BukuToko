@@ -5,13 +5,56 @@ export interface ServiceWorkerRegistrationCallbacks {
   onBackgroundSyncTrigger: () => void;
 }
 
-export function registerBukuTokoServiceWorker(
-  callbacks: ServiceWorkerRegistrationCallbacks
-): () => void {
+export async function cleanupDevServiceWorker(): Promise<void> {
   if (
+    process.env.NODE_ENV !== 'development' ||
     typeof window === 'undefined' ||
     !('serviceWorker' in navigator)
   ) {
+    return;
+  }
+
+  try {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    const hadRegistrations = registrations.length > 0;
+
+    await Promise.all(registrations.map((reg) => reg.unregister()));
+
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((key) => key.startsWith('bukutoko-'))
+          .map((key) => caches.delete(key))
+      );
+    }
+
+    // Jika sebelumnya halaman dikontrol SW lama di mode dev, muat ulang sekali
+    // agar chunk JS terbaru diambil langsung dari dev server tanpa cache basi.
+    if (hadController && hadRegistrations) {
+      const reloadKey = 'bukutoko_dev_sw_cleaned';
+      if (!sessionStorage.getItem(reloadKey)) {
+        sessionStorage.setItem(reloadKey, '1');
+        window.location.reload();
+      }
+    }
+  } catch {
+    // Abaikan kegagalan pembersihan SW dev
+  }
+}
+
+export function registerBukuTokoServiceWorker(
+  callbacks: ServiceWorkerRegistrationCallbacks
+): () => void {
+  if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
+    return () => {};
+  }
+
+  // Di next dev (Turbopack), URL chunk JS tidak memakai content-hash permanen
+  // sehingga Cache-First SW dapat menyajikan bundle lama dan memicu hydration mismatch.
+  if (process.env.NODE_ENV !== 'production') {
+    void cleanupDevServiceWorker();
     return () => {};
   }
 

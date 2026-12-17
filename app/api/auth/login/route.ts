@@ -1,46 +1,46 @@
 import { NextResponse } from 'next/server';
-import {
-  createSessionToken,
-  SESSION_COOKIE_NAME,
-  verifyLoginCredentials,
-} from '@/lib/auth';
+import { setAuthCookies, signInWithSupabase } from '@/lib/auth';
 
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as {
+      email?: string;
       username?: string;
       password?: string;
     };
 
-    const username = typeof body.username === 'string' ? body.username : '';
+    const rawEmail =
+      typeof body.email === 'string'
+        ? body.email
+        : typeof body.username === 'string'
+          ? body.username
+          : '';
     const password = typeof body.password === 'string' ? body.password : '';
 
-    if (!username.trim() || !password) {
+    if (!rawEmail.trim() || !password) {
       return NextResponse.json(
-        { error: 'Username dan password wajib diisi.' },
+        { error: 'Email dan password wajib diisi.' },
         { status: 400 }
       );
     }
 
-    if (!verifyLoginCredentials(username, password)) {
+    const result = await signInWithSupabase(rawEmail, password);
+    if (!result.ok || !result.accessToken || !result.refreshToken || !result.user) {
       return NextResponse.json(
-        { error: 'Username atau password tidak sesuai.' },
-        { status: 401 }
+        { error: result.error || 'Email atau password tidak sesuai.' },
+        { status: result.status || 401 }
       );
     }
 
-    const token = await createSessionToken(username.trim());
     const response = NextResponse.json({
       ok: true,
-      username: username.trim(),
+      user: result.user,
     });
 
-    response.cookies.set(SESSION_COOKIE_NAME, token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7,
+    setAuthCookies(response, {
+      accessToken: result.accessToken,
+      refreshToken: result.refreshToken,
+      expiresIn: result.expiresIn,
     });
 
     return response;
@@ -51,4 +51,3 @@ export async function POST(request: Request) {
     );
   }
 }
-

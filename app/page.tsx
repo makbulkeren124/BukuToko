@@ -1,12 +1,41 @@
 import { Suspense } from 'react';
+import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import SiTokoWorkspace from '@/components/SiTokoWorkspace';
+import { WorkspacePageSkeleton } from '@/components/WorkspaceSkeleton';
 import { getServerSession } from '@/lib/auth';
+import {
+  APP_DESCRIPTION,
+  APP_TITLE,
+  buildSiteMetadata,
+  resolveRequestSiteUrl,
+  SOCIAL_BOT_UA_RE,
+} from '@/lib/metadata';
 import { getSupabaseConfigStatus } from '@/lib/supabase';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const hdrs = await headers();
+  return buildSiteMetadata(resolveRequestSiteUrl(hdrs), '/');
+}
 
 async function WorkspaceLoader() {
   const session = await getServerSession();
   if (!session) {
+    const hdrs = await headers();
+    const ua = hdrs.get('user-agent') || '';
+    if (SOCIAL_BOT_UA_RE.test(ua)) {
+      return (
+        <main className="min-h-screen flex items-center justify-center bg-[#FAF9F6] px-4 text-center">
+          <div className="max-w-md space-y-2">
+            <h1 className="text-[20px] font-bold text-[#2D2D2A]">
+              {APP_TITLE}
+            </h1>
+            <p className="text-[14px] text-[#63625D]">{APP_DESCRIPTION}</p>
+          </div>
+        </main>
+      );
+    }
     redirect('/login');
   }
 
@@ -15,6 +44,11 @@ async function WorkspaceLoader() {
   return (
     <SiTokoWorkspace
       username={session.username}
+      account={{
+        id: session.id,
+        email: session.email,
+        username: session.username,
+      }}
       initialSupabaseConfigured={supabaseStatus.configured}
       initialSupabaseMessage={supabaseStatus.reason}
     />
@@ -23,13 +57,7 @@ async function WorkspaceLoader() {
 
 export default function HomePage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#FAF9F6] text-[14px] text-[#63625D]">
-          Membuka buku log siToko...
-        </div>
-      }
-    >
+    <Suspense fallback={<WorkspacePageSkeleton />}>
       <WorkspaceLoader />
     </Suspense>
   );

@@ -62,3 +62,68 @@ button:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 1px;
 }
+
+/* Warm minimalist skeleton shimmer */
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-bone {
+  background: linear-gradient(
+    90deg,
+    #e6e4de 25%,
+    #efede8 50%,
+    #e6e4de 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-bone {
+    animation: none;
+    background: #e6e4de;
+  }
+}
+
+/* Floating toast entrance & auto-dismiss bar */
+@keyframes toast-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.toast-enter {
+  animation: toast-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.toast-progress-bar {
+  transform-origin: left center;
+  animation: toast-progress 2600ms linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-enter,
+  .toast-progress-bar {
+    animation: none;
+  }
+}

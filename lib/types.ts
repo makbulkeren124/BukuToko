@@ -61,3 +61,61 @@ export const BANK_PRESETS = [
   'Bank Sulselbar',
 ] as const;
 
+export type TransactionSyncStatus =
+  | 'SYNCED'
+  | 'PENDING'
+  | 'SYNCING'
+  | 'FAILED'
+  | 'CONFLICT';
+
+export type SyncOperationType = 'CREATE' | 'UPDATE' | 'DELETE';
+
+export type SyncQueueItemStatus =
+  | 'PENDING'
+  | 'PROCESSING'
+  | 'FAILED'
+  | 'CONFLICT';
+
+export interface LocalTransactionRecord extends TransactionRow {
+  syncStatus: TransactionSyncStatus;
+  pendingOperation?: SyncOperationType;
+  syncError?: string;
+  localDeleted?: boolean;
+}
+
+export interface SyncQueueItem {
+  id: string;
+  operationId: string;
+  type: SyncOperationType;
+  transactionId: string;
+  payload?: TransactionPayload;
+  status: SyncQueueItemStatus;
+  createdAt: string;
+  attempts: number;
+  nextRetryAt?: number;
+  lastError?: string;
+  baseUpdatedAt?: string;
+  conflictReason?: 'NOT_FOUND' | 'STALE_VERSION';
+  serverTransaction?: TransactionRow | null;
+}
+
+export interface WorkspaceMetadata {
+  key: 'workspaceMeta';
+  dbVersion: number;
+  lastSyncedAt: string | null;
+  accountId: string | null;
+  accountEmail: string | null;
+  accountName: string | null;
+  initialized: boolean;
+}
+
+export interface SyncStats {
+  totalQueued: number;
+  pendingCount: number;
+  processingCount: number;
+  failedCount: number;
+  conflictCount: number;
+  lastSyncedAt: string | null;
+}
+
+

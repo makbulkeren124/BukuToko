@@ -1,16 +1,20 @@
 {
-  "name": "sitoko",
+  "name": "bukutoko",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seed": "node scripts/seed-transactions.mjs"
   },
   "dependencies": {
     "@fontsource/plus-jakarta-sans": "^5.3.1",
     "@supabase/supabase-js": "^2.120.1",
+    "idb": "^8.0.4",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "lucide-react": "^1.92.0",
     "next": "16.5.1",
     "react": "19.3.1",

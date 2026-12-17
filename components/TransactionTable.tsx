@@ -1,15 +1,61 @@
 'use client';
 
-import { BookOpen, Pencil, Trash2 } from 'lucide-react';
+import {
+  AlertTriangle,
+  BookOpen,
+  Clock,
+  Pencil,
+  RefreshCw,
+  Trash2,
+} from 'lucide-react';
 import { formatRupiah, formatTanggalID } from '@/lib/format';
-import type { TransactionRow } from '@/lib/types';
+import type {
+  LocalTransactionRecord,
+  TransactionRow,
+  TransactionSyncStatus,
+} from '@/lib/types';
+import { TransactionTableSkeleton } from './WorkspaceSkeleton';
+
+type TableTransaction = TransactionRow & {
+  syncStatus?: TransactionSyncStatus;
+  syncError?: string;
+};
 
 interface TransactionTableProps {
-  transactions: TransactionRow[];
+  transactions: LocalTransactionRecord[];
   loading: boolean;
-  onEdit: (tx: TransactionRow) => void;
-  onDelete: (tx: TransactionRow) => void;
+  onEdit: (tx: LocalTransactionRecord) => void;
+  onDelete: (tx: LocalTransactionRecord) => void;
   onCreateFirst: () => void;
+}
+
+function SyncStatusBadge({ status }: { status?: TransactionSyncStatus }) {
+  if (!status || status === 'SYNCED') return null;
+
+  if (status === 'SYNCING') {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-[#E4EDF2] px-2 py-0.5 text-[11px] font-medium text-[#2F5870]">
+        <RefreshCw className="h-2.5 w-2.5 animate-spin" />
+        Menyinkronkan
+      </span>
+    );
+  }
+
+  if (status === 'FAILED' || status === 'CONFLICT') {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-[#F5E6E4] px-2 py-0.5 text-[11px] font-medium text-[#8F3D38]">
+        <AlertTriangle className="h-2.5 w-2.5" />
+        {status === 'CONFLICT' ? 'Konflik' : 'Gagal Sinkron'}
+      </span>
+    );
+  }
+
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-[#EFECE4] px-2 py-0.5 text-[11px] font-medium text-[#6E5A38]">
+      <Clock className="h-2.5 w-2.5" />
+      Menunggu Sinkron
+    </span>
+  );
 }
 
 function StatusBadge({ status }: { status: TransactionRow['status'] }) {
@@ -27,7 +73,7 @@ function StatusBadge({ status }: { status: TransactionRow['status'] }) {
   );
 }
 
-function PaymentCell({ tx }: { tx: TransactionRow }) {
+function PaymentCell({ tx }: { tx: TableTransaction }) {
   if (!tx.metode_pembayaran) {
     return <span className="text-[#96948E]">-</span>;
   }
@@ -59,12 +105,8 @@ export default function TransactionTable({
   onDelete,
   onCreateFirst,
 }: TransactionTableProps) {
-  if (loading && transactions.length === 0) {
-    return (
-      <div className="rounded-[10px] border border-[#E4E2DC] bg-[#F3F2EE] p-8 text-center text-[14px] text-[#63625D]">
-        Memuat catatan buku log...
-      </div>
-    );
+  if (loading) {
+    return <TransactionTableSkeleton />;
   }
 
   if (!loading && transactions.length === 0) {
@@ -142,6 +184,11 @@ export default function TransactionTable({
                       Catatan: {tx.catatan}
                     </div>
                   )}
+                  {tx.syncStatus && tx.syncStatus !== 'SYNCED' && (
+                    <div className="mt-1">
+                      <SyncStatusBadge status={tx.syncStatus} />
+                    </div>
+                  )}
                 </td>
                 <td className="py-3 px-3.5 text-[14px] font-medium tabular-nums text-[#2D2D2A] text-right whitespace-nowrap align-top">
                   {tx.jumlah} {tx.satuan}
@@ -204,9 +251,12 @@ export default function TransactionTable({
             className="rounded-[10px] bg-[#F3F2EE] border border-[#E4E2DC] p-4 space-y-2.5"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[13px] font-medium tabular-nums text-[#63625D]">
-                {formatTanggalID(tx.tanggal)}
-              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[13px] font-medium tabular-nums text-[#63625D]">
+                  {formatTanggalID(tx.tanggal)}
+                </span>
+                <SyncStatusBadge status={tx.syncStatus} />
+              </div>
               <StatusBadge status={tx.status} />
             </div>
 

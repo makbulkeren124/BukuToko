@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#4A6B5D" />
+    <title>BukuToko — Mode Offline</title>
+    <link rel="icon" href="/icon-192.png" type="image/png" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background-color: #faf9f6;
+        color: #2d2d2a;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      .card {
+        width: 100%;
+        max-width: 420px;
+        background-color: #f3f2ee;
+        border: 1px solid #e4e2dc;
+        border-radius: 14px;
+        padding: 24px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .brand img {
+        height: 44px;
+        width: auto;
+      }
+      .title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .dot {
+        color: #4a6b5d;
+      }
+      .subtitle {
+        margin: 2px 0 0;
+        font-size: 13px;
+        color: #63625d;
+      }
+      .desc {
+        margin: 0 0 20px;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #63625d;
+      }
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .btn-primary {
+        display: inline-block;
+        text-align: center;
+        text-decoration: none;
+        background-color: #4a6b5d;
+        color: #faf9f6;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 11px 16px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+      }
+      .btn-secondary {
+        display: inline-block;
+        text-align: center;
+        background-color: #fdfcfa;
+        color: #2d2d2a;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: 1px solid #e4e2dc;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="brand">
+        <img src="/icon-192.png" alt="Logo BukuToko" />
+        <div>
+          <h1 class="title">BukuToko<span class="dot">.</span></h1>
+          <p class="subtitle">Perangkat sedang offline</p>
+        </div>
+      </div>
+      <p class="desc">
+        Tidak ada koneksi internet. Anda tetap dapat membuka buku log offline
+        untuk melihat riwayat lokal dan mencatat transaksi baru di perangkat ini.
+      </p>
+      <div class="actions">
+        <a class="btn-primary" href="/offline">Buka Workspace Offline</a>
+        <button class="btn-secondary" type="button" onclick="location.reload()">
+          Coba Muat Ulang
+        </button>
+      </div>
+    </main>
+  </body>
+</html>
+

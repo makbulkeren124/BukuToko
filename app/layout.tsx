@@ -1,15 +1,11 @@
-import type { Metadata } from 'next';
 import '@fontsource/plus-jakarta-sans/400.css';
 import '@fontsource/plus-jakarta-sans/500.css';
 import '@fontsource/plus-jakarta-sans/600.css';
 import '@fontsource/plus-jakarta-sans/700.css';
 import './globals.css';
+import { buildSiteMetadata, resolveStaticSiteUrl } from '@/lib/metadata';
 
-export const metadata: Metadata = {
-  title: 'siToko — Buku Log Harian Barang Masuk & Keluar',
-  description:
-    'Aplikasi pencatatan log barang masuk, barang keluar, dan pembayaran harian toko.',
-};
+export const metadata = buildSiteMetadata(resolveStaticSiteUrl(), '/');
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (

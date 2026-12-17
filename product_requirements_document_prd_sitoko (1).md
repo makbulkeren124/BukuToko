@@ -1,7 +1,7 @@
-# Product Requirements Document (PRD): siToko
+# Product Requirements Document (PRD): bukuToko
 
 **Versi Dokumen:** 1.0 (MVP)  
-**Nama Produk:** siToko  
+**Nama Produk:** bukuToko  
 **Jenis Sistem:** Aplikasi Web Pencatatan Log Barang & Transaksi Harian (Desktop & Mobile Responsive)  
 **Referensi Operasional:** Digitalisasi Buku Log Harian Barang Masuk & Keluar
 
@@ -17,13 +17,13 @@ Saat ini pencatatan aktivitas keluar-masuk barang dan pembayaran di toko dilakuk
 2. **Kesulitan Pencarian Riwayat:** Mencari transaksi spesifik berdasarkan tanggal, nama pembeli/alamat pengiriman, atau rincian bank transfer membutuhkan waktu lama karena harus membolak-balik halaman buku.
 3. **Rekapitulasi Manual:** Menghitung total pemasukan tunai, total transfer per bank, dan jumlah barang keluar-masuk harian harus dijumlahkan secara manual dengan kalkulator.
 
-### 1.2. Tujuan Produk (**siToko**)
+### 1.2. Tujuan Produk (**bukuToko**)
 
-Membangun aplikasi web **siToko** yang sederhana, cepat, dan meniru alur pencatatan buku tulis yang sudah biasa digunakan oleh admin/kasir toko. Aplikasi ini **hanya berfokus pada pencatatan inti** tanpa kerumitan fitur akuntansi atau gudang yang tidak diperlukan.
+Membangun aplikasi web **bukuToko** yang sederhana, cepat, dan meniru alur pencatatan buku tulis yang sudah biasa digunakan oleh admin/kasir toko. Aplikasi ini **hanya berfokus pada pencatatan inti** tanpa kerumitan fitur akuntansi atau gudang yang tidak diperlukan.
 
 ### 1.3. Analisis Pola Pencatatan Lapangan (Berdasarkan Buku Log)
 
-Agar aplikasi benar-benar terpakai di lapangan dan tidak ditinggalkan kembali ke buku tulis, sistem **siToko** wajib mengakomodasi pola nyata berikut:
+Agar aplikasi benar-benar terpakai di lapangan dan tidak ditinggalkan kembali ke buku tulis, sistem **bukuToko** wajib mengakomodasi pola nyata berikut:
 
 1. **Satu Tanggal untuk Banyak Transaksi:** Admin sering mencatat beberapa barang sekaligus dalam satu tanggal yang sama (contoh: `7/1/26`, `8/1/26`, `22/1/26`).
 2. **Satuan Barang Bervariasi:** Kuantitas tidak selalu angka tunggal (`1`, `2`, `10`), melainkan kadang menggunakan satuan khusus seperti `1 SET` atau dos.
@@ -68,7 +68,7 @@ Agar aplikasi benar-benar terpakai di lapangan dan tidak ditinggalkan kembali ke
 
 ### 3.1. Definisi Kolom & Validasi Data
 
-Setiap entri pencatatan pada **siToko** memiliki spesifikasi atribut sebagai berikut:
+Setiap entri pencatatan pada **bukuToko** memiliki spesifikasi atribut sebagai berikut:
 
 | No  | Nama Field                | Kode Field          | Tipe Data           | Wajib?      | Aturan Bisnis & Perilaku Sistem                                                                                                                                                                                                                              |
 | :-- | :------------------------ | :------------------ | :------------------ | :---------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -105,7 +105,7 @@ Setiap entri pencatatan pada **siToko** memiliki spesifikasi atribut sebagai ber
 ### 4.2. Struktur Halaman Utama (Single-Page Workspace)
 
 1. **Bagian Atas (Navigation & Control Bar):**
-   - Logo & Nama Website: **siToko**.
+   - Logo & Nama Website: **bukuToko**.
    - Tombol Utama: **`+ Catat Barang`** (warna biru/hijau mencolok).
    - Filter Cepat: Pemilih Tanggal (Hari Ini / Pilih Tanggal / Semua Data), Filter Status (`Semua`, `Keluar`, `Masuk`), Filter Pembayaran (`Semua`, `Tunai`, `Transfer`), dan Kotak Pencarian (_Cari nama barang, alamat, atau nama pengirim..._).
    - Tombol **`Export Excel/CSV`**.
@@ -115,7 +115,7 @@ Setiap entri pencatatan pada **siToko** memiliki spesifikasi atribut sebagai ber
      2. **Barang Masuk Toko:** Total item masuk.
      3. **Total Pembayaran Tunai:** Nominal total `Rp` dari transaksi tunai.
      4. **Total Pembayaran Transfer:** Nominal total `Rp` dari transaksi transfer.
-3. **Bagian Utama (Tabel Log siToko):**
+3. **Bagian Utama (Tabel Log bukuToko):**
    - Struktur kolom tabel:
      `| Tanggal | Nama Barang | Jumlah | Status | Harga | Alamat / Asal | Pembayaran | Aksi |`
    - **Format Tampilan Kolom Pembayaran:**
@@ -126,7 +126,7 @@ Setiap entri pencatatan pada **siToko** memiliki spesifikasi atribut sebagai ber
 
 ### 4.3. Tampilan Mobile (HP)
 
-Jika **siToko** dibuka melalui ponsel oleh pemilik toko:
+Jika **bukuToko** dibuka melalui ponsel oleh pemilik toko:
 
 - Tabel otomatis menyesuaikan menjadi tampilan **Kartu Log Vertikal** yang rapi per transaksi, menampilkan Tanggal, Status, Nama Barang + Jumlah, Harga, Alamat, serta Rincian Pembayaran tanpa perlu menggeser layar ke samping.
 

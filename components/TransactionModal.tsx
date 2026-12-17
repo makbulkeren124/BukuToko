@@ -7,7 +7,7 @@ import {
   useState,
   type FormEvent,
 } from 'react';
-import { Check, Lock, Plus, Unlock, X } from 'lucide-react';
+import { Lock, Plus, Unlock, X } from 'lucide-react';
 import {
   formatNumericInput,
   getTodayLocalISO,
@@ -16,18 +16,33 @@ import {
 import {
   BANK_PRESETS,
   SATUAN_PRESETS,
+  type LocalTransactionRecord,
   type PaymentMethod,
   type TransactionPayload,
-  type TransactionRow,
   type TransactionStatus,
 } from '@/lib/types';
 
+export interface SaveTransactionOutcome {
+  ok: boolean;
+  transaction?: LocalTransactionRecord;
+  savedOffline?: boolean;
+  error?: string;
+}
+
 interface TransactionModalProps {
-  editingTransaction: TransactionRow | null;
+  editingTransaction: LocalTransactionRecord | null;
   suggestions: string[];
   defaultDate?: string;
   onClose: () => void;
-  onSaved: (saved: TransactionRow, keepOpen: boolean) => void;
+  onSubmitTransaction: (
+    payload: TransactionPayload,
+    editingId?: string
+  ) => Promise<SaveTransactionOutcome>;
+  onSaved: (
+    saved: LocalTransactionRecord,
+    keepOpen: boolean,
+    savedOffline: boolean
+  ) => void;
 }
 
 export default function TransactionModal({
@@ -35,6 +50,7 @@ export default function TransactionModal({
   suggestions,
   defaultDate,
   onClose,
+  onSubmitTransaction,
   onSaved,
 }: TransactionModalProps) {
   const isEdit = Boolean(editingTransaction);
@@ -82,7 +98,6 @@ export default function TransactionModal({
   );
 
   const [error, setError] = useState<string | null>(null);
-  const [batchSuccess, setBatchSuccess] = useState<string | null>(null);
   const [saving, setSaving] = useState<boolean>(false);
 
   // Tutup modal dengan tombol Escape
@@ -212,7 +227,6 @@ export default function TransactionModal({
 
   async function submitTransaction(keepOpen: boolean) {
     setError(null);
-    setBatchSuccess(null);
 
     const validated = buildPayloadAndValidate();
     if (!validated.ok || !validated.payload) {
@@ -222,28 +236,17 @@ export default function TransactionModal({
 
     setSaving(true);
     try {
-      const endpoint = editingTransaction
-        ? `/api/transactions/${editingTransaction.id}`
-        : '/api/transactions';
-      const method = editingTransaction ? 'PUT' : 'POST';
+      const outcome = await onSubmitTransaction(
+        validated.payload,
+        editingTransaction?.id
+      );
 
-      const res = await fetch(endpoint, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(validated.payload),
-      });
-
-      const data = (await res.json()) as {
-        transaction?: TransactionRow;
-        error?: string;
-      };
-
-      if (!res.ok || !data.transaction) {
-        setError(data.error || 'Gagal menyimpan catatan transaksi.');
+      if (!outcome.ok || !outcome.transaction) {
+        setError(outcome.error || 'Gagal menyimpan catatan transaksi.');
         return;
       }
 
-      onSaved(data.transaction, keepOpen);
+      onSaved(outcome.transaction, keepOpen, Boolean(outcome.savedOffline));
 
       if (keepOpen && !editingTransaction) {
         if (!dateLocked) {
@@ -259,15 +262,12 @@ export default function TransactionModal({
         setPengirimTransfer('');
         setCatatan('');
         setShowCatatan(false);
-        setBatchSuccess(
-          `Tersimpan (${data.transaction.nama_barang}). Silakan catat berikutnya.`
-        );
         setTimeout(() => {
           namaBarangRef.current?.focus();
         }, 50);
       }
     } catch {
-      setError('Terjadi gangguan jaringan saat menyimpan data.');
+      setError('Gagal menyimpan data transaksi.');
     } finally {
       setSaving(false);
     }
@@ -331,16 +331,6 @@ export default function TransactionModal({
                 className="rounded-[8px] bg-[#F5E6E4] px-3 py-2 text-[13px] font-medium text-[#8F3D38]"
               >
                 {error}
-              </div>
-            )}
-
-            {batchSuccess && (
-              <div
-                role="status"
-                className="flex items-center gap-2 rounded-[8px] bg-[#E8EFEA] px-3 py-2 text-[13px] font-medium text-[#365447]"
-              >
-                <Check className="h-4 w-4 shrink-0" />
-                <span>{batchSuccess}</span>
               </div>
             )}
 

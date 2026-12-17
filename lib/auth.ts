@@ -1,133 +1,214 @@
-import {cookies} from 'next/headers'
+import 'server-only';
+import { cookies } from 'next/headers';
+import type { NextResponse } from 'next/server';
+import type { User } from '@supabase/supabase-js';
+import { getAuthSupabaseClient, getSupabaseConfigStatus } from './supabase';
 
-export const SESSION_COOKIE_NAME = 'sitoko_session'
-const SESSION_DURATION_MS = 1000 * 60 * 60 * 24 * 7 // 7 days
+export const SB_ACCESS_COOKIE = 'bukutoko_sb_access';
+export const SB_REFRESH_COOKIE = 'bukutoko_sb_refresh';
+
+const REFRESH_COOKIE_MAX_AGE_SEC = 60 * 60 * 24 * 7; // 7 hari
 
 export interface SessionPayload {
-  username: string
-  exp: number
+  id: string;
+  email: string;
+  username: string;
 }
 
-function getSessionSecret(): string {
-  return (
-    process.env.SITOKO_SESSION_SECRET ||
-    process.env.SUPABASE_SECRET_KEY ||
-    'sitoko-dev-fallback-secret-change-me'
-  )
+export interface RefreshedSession {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+  user: SessionPayload;
 }
 
-// export function getAdminCredentials(): {username: string; password: string} {
-//   return {
-//     username: process.env.SITOKO_ADMIN_USERNAME || 'admin',
-//     password: process.env.SITOKO_ADMIN_PASSWORD || 'sitoko123',
-//   }
-// }
-export function getAdminCredentials(): {username: string; password: string} {
-  const username = process.env.SITOKO_ADMIN_USERNAME
-  const password = process.env.SITOKO_ADMIN_PASSWORD
+function mapSupabaseUser(user: User): SessionPayload {
+  const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
+  const displayName =
+    (typeof meta.full_name === 'string' && meta.full_name.trim()) ||
+    (typeof meta.name === 'string' && meta.name.trim()) ||
+    (typeof meta.username === 'string' && meta.username.trim()) ||
+    user.email?.split('@')[0] ||
+    'Admin';
 
-  if (!username || !password) {
-    throw new Error('SITOKO_ADMIN_USERNAME dan SITOKO_ADMIN_PASSWORD wajib diisi di .env')
+  return {
+    id: user.id,
+    email: user.email || '',
+    username: displayName,
+  };
+}
+
+export async function signInWithSupabase(
+  email: string,
+  password: string
+): Promise<{
+  ok: boolean;
+  accessToken?: string;
+  refreshToken?: string;
+  expiresIn?: number;
+  user?: SessionPayload;
+  error?: string;
+  status?: number;
+}> {
+  const configStatus = getSupabaseConfigStatus();
+  if (!configStatus.configured) {
+    return {
+      ok: false,
+      status: 503,
+      error: configStatus.reason || 'Konfigurasi Supabase belum lengkap.',
+    };
   }
 
-  return {username, password}
-}
-
-function toBase64Url(bytes: Uint8Array): string {
-  let binary = ''
-  for (let i = 0; i < bytes.length; i += 1) {
-    binary += String.fromCharCode(bytes[i])
-  }
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-}
-
-function fromBase64Url(input: string): Uint8Array | null {
   try {
-    const base64 = input.replace(/-/g, '+').replace(/_/g, '/')
-    const padLen = (4 - (base64.length % 4)) % 4
-    const padded = base64 + '='.repeat(padLen)
-    const binary = atob(padded)
-    const bytes = new Uint8Array(binary.length)
-    for (let i = 0; i < binary.length; i += 1) {
-      bytes[i] = binary.charCodeAt(i)
+    const supabase = getAuthSupabaseClient();
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+
+    if (error || !data.session || !data.user) {
+      const msg = error?.message || '';
+      if (msg.toLowerCase().includes('invalid login credentials')) {
+        return {
+          ok: false,
+          status: 401,
+          error: 'Email atau password tidak sesuai.',
+        };
+      }
+      if (msg.toLowerCase().includes('email not confirmed')) {
+        return {
+          ok: false,
+          status: 403,
+          error:
+            'Email belum dikonfirmasi. Aktifkan "Auto Confirm User" pada menu Users di Supabase Dashboard.',
+        };
+      }
+      return {
+        ok: false,
+        status: 401,
+        error: msg || 'Gagal masuk dengan akun Supabase.',
+      };
     }
-    return bytes
+
+    return {
+      ok: true,
+      accessToken: data.session.access_token,
+      refreshToken: data.session.refresh_token,
+      expiresIn: data.session.expires_in ?? 3600,
+      user: mapSupabaseUser(data.user),
+    };
   } catch {
-    return null
+    return {
+      ok: false,
+      status: 500,
+      error: 'Gagal terhubung ke layanan Supabase Auth.',
+    };
   }
 }
 
-async function signValue(data: string, secret: string): Promise<string> {
-  const enc = new TextEncoder()
-  const key = await crypto.subtle.importKey(
-    'raw',
-    enc.encode(secret),
-    {name: 'HMAC', hash: 'SHA-256'},
-    false,
-    ['sign'],
-  )
-  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(data))
-  return toBase64Url(new Uint8Array(sig))
-}
-
-function timingSafeEqualString(a: string, b: string): boolean {
-  if (a.length !== b.length) return false
-  let diff = 0
-  for (let i = 0; i < a.length; i += 1) {
-    diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
-  }
-  return diff === 0
-}
-
-export async function createSessionToken(username: string): Promise<string> {
-  const payload: SessionPayload = {
-    username,
-    exp: Date.now() + SESSION_DURATION_MS,
-  }
-  const encodedPayload = toBase64Url(new TextEncoder().encode(JSON.stringify(payload)))
-  const signature = await signValue(encodedPayload, getSessionSecret())
-  return `${encodedPayload}.${signature}`
-}
-
-export async function verifySessionToken(
-  token: string | undefined | null,
+export async function verifySupabaseAccessToken(
+  accessToken: string | undefined | null
 ): Promise<SessionPayload | null> {
-  if (!token || !token.includes('.')) return null
-  const [encodedPayload, providedSig] = token.split('.')
-  if (!encodedPayload || !providedSig) return null
+  if (!accessToken) return null;
 
-  const expectedSig = await signValue(encodedPayload, getSessionSecret())
-  if (!timingSafeEqualString(providedSig, expectedSig)) {
-    return null
-  }
-
-  const decodedBytes = fromBase64Url(encodedPayload)
-  if (!decodedBytes) return null
+  const configStatus = getSupabaseConfigStatus();
+  if (!configStatus.hasUrl) return null;
 
   try {
-    const parsed = JSON.parse(new TextDecoder().decode(decodedBytes)) as SessionPayload
-    if (!parsed || typeof parsed.username !== 'string' || typeof parsed.exp !== 'number') {
-      return null
+    const supabase = getAuthSupabaseClient();
+    const { data, error } = await supabase.auth.getUser(accessToken);
+    if (error || !data.user) {
+      return null;
     }
-    if (Date.now() > parsed.exp) {
-      return null
-    }
-    return parsed
+    return mapSupabaseUser(data.user);
   } catch {
-    return null
+    return null;
   }
 }
 
-export function verifyLoginCredentials(username: string, password: string): boolean {
-  const expected = getAdminCredentials()
-  return (
-    timingSafeEqualString(username.trim(), expected.username) &&
-    timingSafeEqualString(password, expected.password)
-  )
+export async function refreshSupabaseSession(
+  refreshToken: string | undefined | null
+): Promise<RefreshedSession | null> {
+  if (!refreshToken) return null;
+
+  const configStatus = getSupabaseConfigStatus();
+  if (!configStatus.hasUrl) return null;
+
+  try {
+    const supabase = getAuthSupabaseClient();
+    const { data, error } = await supabase.auth.refreshSession({
+      refresh_token: refreshToken,
+    });
+    if (error || !data.session || !data.user) {
+      return null;
+    }
+
+    return {
+      accessToken: data.session.access_token,
+      refreshToken: data.session.refresh_token,
+      expiresIn: data.session.expires_in ?? 3600,
+      user: mapSupabaseUser(data.user),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function setAuthCookies(
+  response: NextResponse,
+  tokens: {
+    accessToken: string;
+    refreshToken: string;
+    expiresIn?: number;
+  }
+) {
+  const isProd = process.env.NODE_ENV === 'production';
+
+  response.cookies.set(SB_ACCESS_COOKIE, tokens.accessToken, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: isProd,
+    path: '/',
+    maxAge: tokens.expiresIn ?? 3600,
+  });
+
+  response.cookies.set(SB_REFRESH_COOKIE, tokens.refreshToken, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: isProd,
+    path: '/',
+    maxAge: REFRESH_COOKIE_MAX_AGE_SEC,
+  });
+}
+
+export function clearAuthCookies(response: NextResponse) {
+  const isProd = process.env.NODE_ENV === 'production';
+  const expiredOpts = {
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    secure: isProd,
+    path: '/',
+    maxAge: 0,
+  };
+
+  response.cookies.set(SB_ACCESS_COOKIE, '', expiredOpts);
+  response.cookies.set(SB_REFRESH_COOKIE, '', expiredOpts);
 }
 
 export async function getServerSession(): Promise<SessionPayload | null> {
-  const cookieStore = await cookies()
-  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value
-  return verifySessionToken(token)
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get(SB_ACCESS_COOKIE)?.value;
+
+  const user = await verifySupabaseAccessToken(accessToken);
+  if (user) {
+    return user;
+  }
+
+  const refreshToken = cookieStore.get(SB_REFRESH_COOKIE)?.value;
+  if (!refreshToken) {
+    return null;
+  }
+
+  const refreshed = await refreshSupabaseSession(refreshToken);
+  return refreshed ? refreshed.user : null;
 }

@@ -1,26 +1,64 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Backgrounds */
+  --bg-primary: #FAF9F6;       /* Off-White / Alabaster */
+  --bg-surface: #F3F2EE;       /* Warm Gray (Cards / Sidebar / Table Header) */
+  --bg-elevated: #FDFCFA;      /* Input fields & Modal surface */
+
+  /* Typography */
+  --text-primary: #2D2D2A;     /* Charcoal */
+  --text-secondary: #63625D;   /* Muted Charcoal */
+  --text-muted: #96948E;       /* Placeholder / Empty dash */
+
+  /* Borders */
+  --border-subtle: #E4E2DC;    /* Warm hairline border */
+  --border-focus: #4A6B5D;     /* Sage Green focus ring */
+
+  /* Accents */
+  --accent-sage: #4A6B5D;          /* Primary Button & Active State */
+  --accent-sage-hover: #3D594D;
+  --accent-sage-soft: #E8EFEA;
+
+  --accent-blue: #3B6E8C;          /* Secondary Action & Transfer Highlight */
+  --accent-blue-hover: #305A73;
+  --accent-blue-soft: #E6EEF2;
+
+  /* Semantic Badges */
+  --badge-keluar-bg: #E6EFEA;
+  --badge-keluar-text: #365447;
+  --badge-masuk-bg: #EFECE4;
+  --badge-masuk-text: #6E5A38;
+  --badge-tunai-bg: #ECEBE6;
+  --badge-tunai-text: #2D2D2A;
+  --badge-transfer-bg: #E4EDF2;
+  --badge-transfer-text: #2F5870;
+  --danger-bg: #F5E6E4;
+  --danger-text: #8F3D38;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-primary);
+  --color-foreground: var(--text-primary);
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Warm focus outline for keyboard accessibility */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
 }

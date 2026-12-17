@@ -367,11 +367,11 @@ export default function SiTokoWorkspace({
                 <Calendar className="h-3.5 w-3.5" />
                 Tanggal:
               </span>
-              <div className="inline-flex rounded-[8px] bg-[#FAF9F6] border border-[#E4E2DC] p-0.5">
+              <div className="inline-flex w-full sm:w-auto rounded-[8px] bg-[#FAF9F6] border border-[#E4E2DC] p-0.5">
                 <button
                   type="button"
                   onClick={() => setDateMode('TODAY')}
-                  className={`rounded-[6px] px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
+                  className={`flex-1 sm:flex-none rounded-[6px] px-2.5 sm:px-3 py-1.5 text-[12px] sm:text-[13px] font-medium transition-colors cursor-pointer ${
                     dateMode === 'TODAY'
                       ? 'bg-[#4A6B5D] text-[#FAF9F6]'
                       : 'text-[#63625D] hover:text-[#2D2D2A]'
@@ -382,7 +382,7 @@ export default function SiTokoWorkspace({
                 <button
                   type="button"
                   onClick={() => setDateMode('SINGLE')}
-                  className={`rounded-[6px] px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
+                  className={`flex-1 sm:flex-none rounded-[6px] px-2.5 sm:px-3 py-1.5 text-[12px] sm:text-[13px] font-medium transition-colors cursor-pointer ${
                     dateMode === 'SINGLE'
                       ? 'bg-[#4A6B5D] text-[#FAF9F6]'
                       : 'text-[#63625D] hover:text-[#2D2D2A]'
@@ -393,7 +393,7 @@ export default function SiTokoWorkspace({
                 <button
                   type="button"
                   onClick={() => setDateMode('ALL')}
-                  className={`rounded-[6px] px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
+                  className={`flex-1 sm:flex-none rounded-[6px] px-2.5 sm:px-3 py-1.5 text-[12px] sm:text-[13px] font-medium transition-colors cursor-pointer ${
                     dateMode === 'ALL'
                       ? 'bg-[#4A6B5D] text-[#FAF9F6]'
                       : 'text-[#63625D] hover:text-[#2D2D2A]'
@@ -409,7 +409,7 @@ export default function SiTokoWorkspace({
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
                   aria-label="Pilih tanggal transaksi"
-                  className="rounded-[8px] bg-[#FDFCFA] border border-[#E4E2DC] px-3 py-1.5 text-[13px] tabular-nums text-[#2D2D2A] focus:border-[#4A6B5D] focus:outline-none"
+                  className="w-full sm:w-auto rounded-[8px] bg-[#FDFCFA] border border-[#E4E2DC] px-3 py-1.5 text-[13px] tabular-nums text-[#2D2D2A] focus:border-[#4A6B5D] focus:outline-none"
                 />
               )}
             </div>
@@ -438,9 +438,9 @@ export default function SiTokoWorkspace({
           </div>
 
           {/* Status & Payment Filters */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E4E2DC]">
-            <div className="flex flex-wrap items-center gap-4">
-              <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pt-2 border-t border-[#E4E2DC]">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#63625D]">
                   Status:
                 </span>
@@ -464,7 +464,7 @@ export default function SiTokoWorkspace({
                 ))}
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#63625D]">
                   Pembayaran:
                 </span>
@@ -513,10 +513,10 @@ export default function SiTokoWorkspace({
       <button
         type="button"
         onClick={handleOpenCreate}
-        className="md:hidden fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-[#4A6B5D] hover:bg-[#3D594D] px-5 py-3.5 text-[14px] font-semibold text-[#FAF9F6] shadow-md transition-colors cursor-pointer"
+        className="md:hidden fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-30 inline-flex items-center gap-1.5 rounded-full bg-[#4A6B5D] hover:bg-[#3D594D] px-4 py-3 text-[14px] font-semibold text-[#FAF9F6] shadow-md transition-colors cursor-pointer"
       >
-        <Plus className="h-5 w-5" />
-        Catat Transaksi
+        <Plus className="h-4 w-4" />
+        Catat Barang
       </button>
 
       {/* Modals */}
